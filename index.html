@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Crypto Dashboard — Top 10 by Market Cap</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <main class="dashboard">
+    <header class="dashboard-header">
+      <div>
+        <h1>Top 10 cryptocurrencies</h1>
+        <p class="subtitle">Ranked by market cap · prices in USD · data from CoinGecko</p>
+      </div>
+      <div class="header-actions">
+        <span id="last-updated" class="last-updated" aria-live="polite"></span>
+        <button id="update-btn" class="update-btn" type="button">
+          <svg class="update-icon" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+            <path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+                  d="M13.5 8a5.5 5.5 0 1 1-1.6-3.9M13.5 1.5v3h-3" />
+          </svg>
+          Update
+        </button>
+      </div>
+    </header>
+
+    <div id="error-banner" class="error-banner" role="alert" hidden></div>
+
+    <section class="kpi-row" aria-label="Market summary">
+      <div class="stat-tile">
+        <span class="stat-label">Total market cap (top 10)</span>
+        <span id="kpi-total-mcap" class="stat-value">—</span>
+      </div>
+      <div class="stat-tile">
+        <span class="stat-label">Bitcoin price</span>
+        <span id="kpi-btc-price" class="stat-value">—</span>
+        <span id="kpi-btc-delta" class="stat-delta"></span>
+      </div>
+      <div class="stat-tile">
+        <span class="stat-label">Biggest 24h mover</span>
+        <span id="kpi-mover" class="stat-value">—</span>
+        <span id="kpi-mover-delta" class="stat-delta"></span>
+      </div>
+    </section>
+
+    <section class="table-card">
+      <div class="table-scroll">
+        <table class="coin-table">
+          <thead>
+            <tr>
+              <th scope="col" class="col-rank">#</th>
+              <th scope="col" class="col-name">Coin</th>
+              <th scope="col" class="col-num">Price</th>
+              <th scope="col" class="col-num">24h</th>
+              <th scope="col" class="col-num">Market cap</th>
+              <th scope="col" class="col-bar"><span class="visually-hidden">Market cap relative to leader</span></th>
+            </tr>
+          </thead>
+          <tbody id="coin-tbody">
+            <tr class="placeholder-row"><td colspan="6">Loading market data…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer class="dashboard-footer">
+      <p>Data: <a href="https://www.coingecko.com" rel="noopener">CoinGecko</a> public API. Not investment advice.</p>
+    </footer>
+  </main>
+
+  <script src="js/app.js"></script>
+</body>
+</html>

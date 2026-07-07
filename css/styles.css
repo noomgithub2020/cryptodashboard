@@ -1,0 +1,277 @@
+/* ---------------------------------------------------------------------------
+   Crypto Dashboard — design tokens
+   Light and dark values swap here; the rest of the sheet uses roles only.
+--------------------------------------------------------------------------- */
+:root {
+  --page:            #f9f9f7;
+  --surface-1:       #fcfcfb;
+  --text-primary:    #0b0b0b;
+  --text-secondary:  #52514e;
+  --text-muted:      #898781;
+  --gridline:        #e1e0d9;
+  --border:          rgba(11, 11, 11, 0.10);
+  --bar-fill:        #2a78d6;  /* sequential blue, single series */
+  --bar-track:       #cde2fb;  /* lightest step of the same ramp */
+  --delta-up:        #006300;
+  --delta-down:      #d03b3b;
+  --btn-bg:          #2a78d6;
+  --btn-bg-hover:    #256abf;
+  --btn-text:        #ffffff;
+  --error-bg:        #fdf0ef;
+  --error-border:    #d03b3b;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page:            #0d0d0d;
+    --surface-1:       #1a1a19;
+    --text-primary:    #ffffff;
+    --text-secondary:  #c3c2b7;
+    --text-muted:      #898781;
+    --gridline:        #2c2c2a;
+    --border:          rgba(255, 255, 255, 0.10);
+    --bar-fill:        #3987e5;
+    --bar-track:       #104281;
+    --delta-up:        #0ca30c;
+    --delta-down:      #d03b3b;
+    --btn-bg:          #3987e5;
+    --btn-bg-hover:    #5598e7;
+    --btn-text:        #0b0b0b;
+    --error-bg:        #2a1615;
+    --error-border:    #d03b3b;
+  }
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--text-primary);
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+.dashboard {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 32px 20px 48px;
+}
+
+/* --- Header ---------------------------------------------------------------- */
+
+.dashboard-header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+h1 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+.subtitle {
+  margin: 4px 0 0;
+  color: var(--text-secondary);
+  font-size: 14px;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.last-updated {
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.update-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 16px;
+  border: none;
+  border-radius: 8px;
+  background: var(--btn-bg);
+  color: var(--btn-text);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.update-btn:hover:not(:disabled) { background: var(--btn-bg-hover); }
+
+.update-btn:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.update-btn.is-loading .update-icon {
+  animation: spin 0.9s linear infinite;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* --- Error banner ----------------------------------------------------------- */
+
+.error-banner {
+  margin-bottom: 16px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--error-border);
+  background: var(--error-bg);
+  color: var(--text-primary);
+  font-size: 14px;
+}
+
+/* --- KPI row ---------------------------------------------------------------- */
+
+.kpi-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.stat-tile {
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.stat-label {
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+.stat-value {
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.stat-delta {
+  font-size: 13px;
+  font-weight: 600;
+  min-height: 1.2em;
+}
+
+/* --- Table ------------------------------------------------------------------ */
+
+.table-card {
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.table-scroll { overflow-x: auto; }
+
+.coin-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 640px;
+}
+
+.coin-table th,
+.coin-table td {
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--gridline);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.coin-table tbody tr:last-child th,
+.coin-table tbody tr:last-child td { border-bottom: none; }
+
+.coin-table thead th {
+  color: var(--text-muted);
+  font-size: 12.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.col-rank { width: 36px; color: var(--text-muted); }
+.col-num  { text-align: right; }
+.coin-table td.col-num { font-variant-numeric: tabular-nums; }
+.col-bar  { width: 26%; min-width: 140px; }
+
+.coin-cell {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.coin-logo {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  flex: none;
+}
+
+.coin-name { font-weight: 600; }
+
+.coin-symbol {
+  color: var(--text-muted);
+  font-size: 12.5px;
+  text-transform: uppercase;
+  margin-left: 6px;
+}
+
+.delta { font-weight: 600; }
+.delta.up   { color: var(--delta-up); }
+.delta.down { color: var(--delta-down); }
+
+/* Inline market-cap bar: thin mark, rounded data-end, square at the baseline */
+.mcap-bar-track {
+  width: 100%;
+  height: 8px;
+  border-radius: 0 4px 4px 0;
+  background: var(--bar-track);
+}
+
+.mcap-bar-fill {
+  height: 100%;
+  border-radius: 0 4px 4px 0;
+  background: var(--bar-fill);
+  min-width: 2px;
+}
+
+.placeholder-row td {
+  text-align: center;
+  color: var(--text-muted);
+  padding: 28px 14px;
+}
+
+/* --- Footer & utilities ------------------------------------------------------ */
+
+.dashboard-footer {
+  margin-top: 16px;
+  color: var(--text-muted);
+  font-size: 12.5px;
+}
+
+.dashboard-footer a { color: inherit; }
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
