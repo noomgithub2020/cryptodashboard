@@ -7,7 +7,8 @@
   <style>
     /* -----------------------------------------------------------------------
        Design tokens — light and dark values swap here; the rest of the sheet
-       uses roles only.
+       uses roles only. Group hues come from a CVD-validated categorical
+       palette (blue / orange / violet, non-adjacent slots).
     ----------------------------------------------------------------------- */
     :root {
       --page:           #f9f9f7;
@@ -17,8 +18,11 @@
       --text-muted:     #898781;
       --gridline:       #e1e0d9;
       --border:         rgba(11, 11, 11, 0.10);
-      --accent:         #2a78d6;   /* sequential blue: sparkline end-dot */
-      --spark:          #898781;   /* de-emphasis hue for the trend line */
+      --shadow:         0 1px 2px rgba(11, 11, 11, 0.04), 0 8px 24px -12px rgba(11, 11, 11, 0.18);
+      --hue-macro:      #2a78d6;   /* blue   */
+      --hue-power:      #eb6834;   /* orange */
+      --hue-mining:     #4a3aa7;   /* violet */
+      --chip-alpha:     0.12;
       --btn-bg:         #2a78d6;
       --btn-bg-hover:   #256abf;
       --btn-text:       #ffffff;
@@ -35,8 +39,11 @@
         --text-muted:     #898781;
         --gridline:       #2c2c2a;
         --border:         rgba(255, 255, 255, 0.10);
-        --accent:         #3987e5;
-        --spark:          #898781;
+        --shadow:         0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px -12px rgba(0, 0, 0, 0.6);
+        --hue-macro:      #3987e5;
+        --hue-power:      #d95926;
+        --hue-mining:     #9085e9;
+        --chip-alpha:     0.18;
         --btn-bg:         #3987e5;
         --btn-bg-hover:   #5598e7;
         --btn-text:       #0b0b0b;
@@ -49,7 +56,11 @@
 
     body {
       margin: 0;
-      background: var(--page);
+      background:
+        radial-gradient(60rem 24rem at 85% -8rem, color-mix(in srgb, var(--hue-macro) 7%, transparent), transparent 70%),
+        radial-gradient(50rem 22rem at 0% 100%, color-mix(in srgb, var(--hue-mining) 5%, transparent), transparent 70%),
+        var(--page);
+      min-height: 100vh;
       color: var(--text-primary);
       font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
       font-size: 15px;
@@ -59,7 +70,7 @@
     .dashboard {
       max-width: 1060px;
       margin: 0 auto;
-      padding: 32px 20px 48px;
+      padding: 36px 20px 48px;
     }
 
     /* --- Header ---------------------------------------------------------- */
@@ -70,14 +81,27 @@
       gap: 16px;
       align-items: flex-end;
       justify-content: space-between;
-      margin-bottom: 20px;
+      margin-bottom: 8px;
     }
 
     h1 {
       margin: 0;
-      font-size: 24px;
-      font-weight: 650;
-      letter-spacing: -0.01em;
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+    }
+
+    .title-accent {
+      display: inline-flex;
+      gap: 4px;
+      margin-right: 10px;
+      vertical-align: 2px;
+    }
+
+    .title-accent i {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
     }
 
     .subtitle {
@@ -89,35 +113,49 @@
     .header-actions {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
     }
 
     .last-updated { color: var(--text-muted); font-size: 13px; }
 
-    .update-btn {
+    .btn {
       display: inline-flex;
       align-items: center;
       gap: 7px;
       padding: 8px 16px;
-      border: none;
       border-radius: 8px;
-      background: var(--btn-bg);
-      color: var(--btn-text);
       font: inherit;
       font-size: 14px;
       font-weight: 600;
       cursor: pointer;
     }
 
-    .update-btn:hover:not(:disabled) { background: var(--btn-bg-hover); }
-    .update-btn:disabled { opacity: 0.55; cursor: default; }
-    .update-btn.is-loading .update-icon { animation: spin 0.9s linear infinite; }
+    .btn:disabled { opacity: 0.5; cursor: default; }
+
+    .btn-primary {
+      border: none;
+      background: var(--btn-bg);
+      color: var(--btn-text);
+    }
+    .btn-primary:hover:not(:disabled) { background: var(--btn-bg-hover); }
+
+    .btn-secondary {
+      border: 1px solid var(--border);
+      background: var(--surface-1);
+      color: var(--text-primary);
+    }
+    .btn-secondary:hover:not(:disabled) {
+      border-color: var(--btn-bg);
+      color: var(--btn-bg);
+    }
+
+    .btn.is-loading .update-icon { animation: spin 0.9s linear infinite; }
     @keyframes spin { to { transform: rotate(360deg); } }
 
     /* --- Error banner ------------------------------------------------------ */
 
     .error-banner {
-      margin-bottom: 16px;
+      margin: 14px 0 2px;
       padding: 10px 14px;
       border-radius: 8px;
       border: 1px solid var(--error-border);
@@ -127,46 +165,94 @@
 
     /* --- Indicator sections ------------------------------------------------ */
 
+    .group { margin-top: 26px; }
+
     .group-title {
-      margin: 26px 0 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0 0 10px;
       font-size: 13px;
-      font-weight: 600;
+      font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.05em;
-      color: var(--text-muted);
+      color: var(--text-secondary);
+    }
+
+    .group-title::before {
+      content: "";
+      width: 9px;
+      height: 9px;
+      border-radius: 3px;
+      background: var(--hue);
     }
 
     .tile-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
-      gap: 12px;
+      grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
+      gap: 14px;
     }
 
     .stat-tile {
+      position: relative;
+      overflow: hidden;
       background: var(--surface-1);
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: 14px;
       padding: 14px 16px 12px;
       display: flex;
       flex-direction: column;
       gap: 2px;
-      min-height: 128px;
+      min-height: 148px;
+      box-shadow: var(--shadow);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
     }
+
+    .stat-tile::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--hue), color-mix(in srgb, var(--hue) 25%, transparent));
+    }
+
+    .stat-tile:hover { transform: translateY(-2px); }
+
+    .tile-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 4px;
+    }
+
+    .icon-chip {
+      flex: none;
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      display: grid;
+      place-items: center;
+      color: var(--hue);
+      background: color-mix(in srgb, var(--hue) calc(var(--chip-alpha) * 100%), transparent);
+    }
+
+    .icon-chip svg { display: block; }
 
     .stat-label {
       color: var(--text-secondary);
       font-size: 13px;
-      line-height: 1.3;
+      line-height: 1.25;
+      font-weight: 550;
     }
 
     .stat-value {
-      font-size: 24px;
-      font-weight: 600;
+      font-size: 25px;
+      font-weight: 650;
       margin-top: 2px;
     }
 
     .stat-value .unit {
-      font-size: 14px;
+      font-size: 13.5px;
       font-weight: 500;
       color: var(--text-secondary);
       margin-left: 3px;
@@ -183,7 +269,7 @@
       padding-top: 8px;
     }
 
-    .stat-spark svg { display: block; width: 100%; height: 30px; }
+    .stat-spark svg { display: block; width: 100%; height: 34px; }
 
     .tile-error {
       color: var(--text-muted);
@@ -194,7 +280,7 @@
     /* --- Footer ------------------------------------------------------------ */
 
     .dashboard-footer {
-      margin-top: 28px;
+      margin-top: 30px;
       padding-top: 14px;
       border-top: 1px solid var(--gridline);
       color: var(--text-muted);
@@ -208,12 +294,21 @@
   <main class="dashboard">
     <header class="dashboard-header">
       <div>
-        <h1>Mining &amp; power economic indicators</h1>
+        <h1><span class="title-accent" aria-hidden="true"><i style="background:var(--hue-macro)"></i><i
+          style="background:var(--hue-power)"></i><i style="background:var(--hue-mining)"></i></span>Mining &amp; power economic indicators</h1>
         <p class="subtitle">10 world indicators that drive mining and power-generation economics · World Bank Open Data</p>
       </div>
       <div class="header-actions">
         <span id="last-updated" class="last-updated" aria-live="polite"></span>
-        <button id="update-btn" class="update-btn" type="button">
+        <button id="save-btn" class="btn btn-secondary" type="button" disabled
+                title="Download the currently displayed data as a CSV file">
+          <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+            <path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
+                  d="M8 2v8m0 0 3-3m-3 3L5 7m-2.5 5.5v1a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1v-1" />
+          </svg>
+          Save
+        </button>
+        <button id="update-btn" class="btn btn-primary" type="button">
           <svg class="update-icon" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
             <path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
                   d="M13.5 8a5.5 5.5 0 1 1-1.6-3.9M13.5 1.5v3h-3" />
@@ -229,48 +324,66 @@
 
     <footer class="dashboard-footer">
       <p>Source: <a href="https://data.worldbank.org" rel="noopener">World Bank Open Data</a> (world aggregate,
-      most recent available year per series — reporting lag varies by indicator). Not investment advice.</p>
+      most recent available year per series — reporting lag varies by indicator). Save downloads the shown data
+      as CSV. Not investment advice.</p>
     </footer>
   </main>
 
   <script>
     "use strict";
 
-    // Each indicator: World Bank series code, short label, why it matters to
-    // mining / power generation (shown as hover text), and value formatting.
+    // Simple 20px stroke glyphs (Lucide-style) keyed by name.
+    const ICONS = {
+      trend:   '<polyline points="3 14 8 9 11 12 17 5" fill="none"/><polyline points="12.5 5 17 5 17 9.5" fill="none"/>',
+      percent: '<line x1="15" y1="5" x2="5" y2="15"/><circle cx="6.5" cy="6.5" r="2.1" fill="none"/><circle cx="13.5" cy="13.5" r="2.1" fill="none"/>',
+      factory: '<path d="M3 16.5V8l4.5 3V8l4.5 3V8l5 3.4v5.1z" fill="none" stroke-linejoin="round"/><line x1="3" y1="16.5" x2="17" y2="16.5"/>',
+      bolt:    '<path d="M11 2.5 4.5 11h4L9 17.5 15.5 9h-4z" fill="none" stroke-linejoin="round"/>',
+      plug:    '<path d="M7 3v4m6-4v4M5.5 7h9v2.5a4.5 4.5 0 0 1-9 0z" fill="none" stroke-linejoin="round"/><line x1="10" y1="14" x2="10" y2="17"/>',
+      flame:   '<path d="M10 2.8s4.8 3.7 4.8 8.2a4.8 4.8 0 0 1-9.6 0C5.2 8.2 7 6.4 7.6 4.6c.9 1 1.5 1.9 1.7 3C10 6.4 10 4.4 10 2.8z" fill="none" stroke-linejoin="round"/>',
+      leaf:    '<path d="M4 16C4 8 9 4 16.5 3.5 17 11 13 16 6 16z" fill="none" stroke-linejoin="round"/><path d="M4 16c2.5-4 5.5-6.8 9-8.5" fill="none"/>',
+      layers:  '<path d="m10 3 7 3.5-7 3.5-7-3.5z" fill="none" stroke-linejoin="round"/><path d="m3 10.5 7 3.5 7-3.5m-14 3.5 7 3.5 7-3.5" fill="none" stroke-linejoin="round"/>',
+      gem:     '<path d="M6 3h8l3 4.5L10 17 3 7.5z" fill="none" stroke-linejoin="round"/><path d="M3 7.5h14M8 3l2 4.5L12 3m-2 14L8 7.5m2 9.5 2-9.5" fill="none" stroke-linejoin="round"/>',
+      ship:    '<path d="M3.5 13.5h13L15 16a2 2 0 0 1-1.8 1.2H6.8A2 2 0 0 1 5 16z" fill="none" stroke-linejoin="round"/><path d="M5.5 13.5V6h9v7.5M8 6V3.5h4V6" fill="none" stroke-linejoin="round"/>',
+    };
+
+    // Each indicator: World Bank series code, short label, an icon, why it
+    // matters to mining / power generation (hover text), and formatting.
     const GROUPS = [
       {
         title: "Macro demand",
+        hue: "var(--hue-macro)",
         indicators: [
-          { code: "NY.GDP.MKTP.KD.ZG", label: "GDP growth", unit: "%", decimals: 1,
+          { code: "NY.GDP.MKTP.KD.ZG", label: "GDP growth", unit: "%", decimals: 1, icon: "trend",
             why: "Global growth drives demand for metals and electricity" },
-          { code: "FP.CPI.TOTL.ZG", label: "Inflation, consumer prices", unit: "%", decimals: 1,
+          { code: "FP.CPI.TOTL.ZG", label: "Inflation, consumer prices", unit: "%", decimals: 1, icon: "percent",
             why: "Cost pressure on fuel, labor, and equipment" },
-          { code: "NV.IND.TOTL.ZS", label: "Industry value added", unit: "% of GDP", decimals: 1,
+          { code: "NV.IND.TOTL.ZS", label: "Industry value added", unit: "% of GDP", decimals: 1, icon: "factory",
             why: "Industrial activity is the core customer base for both sectors" },
         ],
       },
       {
         title: "Power sector",
+        hue: "var(--hue-power)",
         indicators: [
-          { code: "EG.USE.ELEC.KH.PC", label: "Electric power consumption", unit: "kWh/capita", decimals: 0,
+          { code: "EG.USE.ELEC.KH.PC", label: "Electric power consumption", unit: "kWh/capita", decimals: 0, icon: "bolt",
             why: "Underlying electricity demand" },
-          { code: "EG.ELC.ACCS.ZS", label: "Access to electricity", unit: "% of population", decimals: 1,
+          { code: "EG.ELC.ACCS.ZS", label: "Access to electricity", unit: "% of population", decimals: 1, icon: "plug",
             why: "Grid-expansion runway for generators" },
-          { code: "EG.ELC.COAL.ZS", label: "Electricity from coal", unit: "% of total", decimals: 1,
+          { code: "EG.ELC.COAL.ZS", label: "Electricity from coal", unit: "% of total", decimals: 1, icon: "flame",
             why: "Thermal coal demand from the power fleet" },
-          { code: "EG.ELC.RNEW.ZS", label: "Renewable electricity output", unit: "% of total", decimals: 1,
+          { code: "EG.ELC.RNEW.ZS", label: "Renewable electricity output", unit: "% of total", decimals: 1, icon: "leaf",
             why: "Pace of the energy transition" },
         ],
       },
       {
         title: "Mining & resources",
+        hue: "var(--hue-mining)",
         indicators: [
-          { code: "NY.GDP.TOTL.RT.ZS", label: "Natural resource rents", unit: "% of GDP", decimals: 2,
+          { code: "NY.GDP.TOTL.RT.ZS", label: "Natural resource rents", unit: "% of GDP", decimals: 2, icon: "layers",
             why: "Overall resource-extraction profitability" },
-          { code: "NY.GDP.MINR.RT.ZS", label: "Mineral rents", unit: "% of GDP", decimals: 2,
+          { code: "NY.GDP.MINR.RT.ZS", label: "Mineral rents", unit: "% of GDP", decimals: 2, icon: "gem",
             why: "Profitability of metal mining specifically" },
-          { code: "TX.VAL.MMTL.ZS.UN", label: "Ores & metals exports", unit: "% of merch. exports", decimals: 2,
+          { code: "TX.VAL.MMTL.ZS.UN", label: "Ores & metals exports", unit: "% of merch. exports", decimals: 2, icon: "ship",
             why: "Weight of mining output in world trade" },
         ],
       },
@@ -280,7 +393,8 @@
     const SPARK_POINTS = 12;
 
     const els = {
-      button: document.getElementById("update-btn"),
+      updateBtn: document.getElementById("update-btn"),
+      saveBtn: document.getElementById("save-btn"),
       lastUpdated: document.getElementById("last-updated"),
       errorBanner: document.getElementById("error-banner"),
       groups: document.getElementById("groups"),
@@ -291,6 +405,10 @@
     const tiles = new Map();
 
     for (const group of GROUPS) {
+      const section = document.createElement("section");
+      section.className = "group";
+      section.style.setProperty("--hue", group.hue);
+
       const heading = document.createElement("h2");
       heading.className = "group-title";
       heading.textContent = group.title;
@@ -303,9 +421,20 @@
         tile.className = "stat-tile";
         tile.title = ind.why;
 
+        const head = document.createElement("div");
+        head.className = "tile-head";
+
+        const chip = document.createElement("span");
+        chip.className = "icon-chip";
+        chip.innerHTML =
+          `<svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"
+                stroke="currentColor" stroke-width="1.6" stroke-linecap="round">${ICONS[ind.icon]}</svg>`;
+
         const label = document.createElement("span");
         label.className = "stat-label";
         label.textContent = ind.label;
+
+        head.append(chip, label);
 
         const value = document.createElement("span");
         value.className = "stat-value";
@@ -317,12 +446,13 @@
         const spark = document.createElement("div");
         spark.className = "stat-spark";
 
-        tile.append(label, value, meta, spark);
+        tile.append(head, value, meta, spark);
         grid.appendChild(tile);
-        tiles.set(ind.code, { value, meta, spark, ind });
+        tiles.set(ind.code, { value, meta, spark, ind, group });
       }
 
-      els.groups.append(heading, grid);
+      section.append(heading, grid);
+      els.groups.appendChild(section);
     }
 
     // --- Formatting -----------------------------------------------------------
@@ -334,30 +464,37 @@
       });
     }
 
-    // --- Sparkline: 12-point trend, de-emphasis line, accent end-dot -----------
+    // --- Sparkline: trend line + soft area wash in the group hue ---------------
 
     function sparklineSvg(series) {
-      const w = 100, h = 30, pad = 4;
+      const w = 100, h = 34, pad = 4;
       const values = series.map((p) => p.value);
       const min = Math.min(...values), max = Math.max(...values);
       const span = max - min || 1;
       const x = (i) => pad + (i / Math.max(series.length - 1, 1)) * (w - 2 * pad);
       const y = (v) => h - pad - ((v - min) / span) * (h - 2 * pad);
       const pts = series.map((p, i) => `${x(i).toFixed(1)},${y(p.value).toFixed(1)}`).join(" ");
+      const first = `${x(0).toFixed(1)},${(h - 1).toFixed(1)}`;
+      const lastX = x(series.length - 1).toFixed(1);
+      const area = `${first} ${pts} ${lastX},${(h - 1).toFixed(1)}`;
       const last = series[series.length - 1];
       const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
       svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
       svg.setAttribute("preserveAspectRatio", "none");
       svg.setAttribute("aria-hidden", "true");
       svg.innerHTML =
-        `<polyline points="${pts}" fill="none" stroke="var(--spark)" stroke-width="1.5"
+        `<polygon points="${area}" fill="var(--hue)" opacity="0.10" />` +
+        `<polyline points="${pts}" fill="none" stroke="var(--hue)" stroke-width="2"
                    stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke" />` +
-        `<circle cx="${x(series.length - 1).toFixed(1)}" cy="${y(last.value).toFixed(1)}" r="2.6"
-                 fill="var(--accent)" stroke="var(--surface-1)" stroke-width="1.2" />`;
+        `<circle cx="${lastX}" cy="${y(last.value).toFixed(1)}" r="2.8"
+                 fill="var(--hue)" stroke="var(--surface-1)" stroke-width="1.4" />`;
       return svg;
     }
 
     // --- Data loading -----------------------------------------------------------
+
+    let lastData = null;      // Map<code, series> from the latest successful update
+    let lastFetchedAt = null; // Date of that update
 
     async function fetchIndicator(code) {
       // Most-recent-first list of yearly observations; nulls are years with no data.
@@ -409,16 +546,18 @@
     }
 
     async function loadData() {
-      els.button.disabled = true;
-      els.button.classList.add("is-loading");
+      els.updateBtn.disabled = true;
+      els.updateBtn.classList.add("is-loading");
       els.errorBanner.hidden = true;
 
       const codes = GROUPS.flatMap((g) => g.indicators.map((i) => i.code));
       const results = await Promise.allSettled(codes.map(fetchIndicator));
 
       let failures = 0;
+      const fetched = new Map();
       results.forEach((result, i) => {
         if (result.status === "fulfilled") {
+          fetched.set(codes[i], result.value);
           renderTile(codes[i], result.value);
         } else {
           failures += 1;
@@ -437,15 +576,51 @@
       }
 
       if (failures < codes.length) {
+        lastData = fetched;
+        lastFetchedAt = new Date();
+        els.saveBtn.disabled = false;
         els.lastUpdated.textContent = "Updated " +
-          new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+          lastFetchedAt.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
       }
 
-      els.button.disabled = false;
-      els.button.classList.remove("is-loading");
+      els.updateBtn.disabled = false;
+      els.updateBtn.classList.remove("is-loading");
     }
 
-    els.button.addEventListener("click", loadData);
+    // --- Save / export: download the displayed data as a timestamped CSV --------
+
+    function csvField(text) {
+      const s = String(text);
+      return /[",\n]/.test(s) ? `"${s.replaceAll('"', '""')}"` : s;
+    }
+
+    function exportCsv() {
+      if (!lastData) return;
+      const retrievedAt = lastFetchedAt.toISOString();
+      const lines = ["group,indicator,code,unit,year,value,retrieved_at"];
+      for (const group of GROUPS) {
+        for (const ind of group.indicators) {
+          const series = lastData.get(ind.code);
+          if (!series) continue;
+          for (const point of series) {
+            lines.push([
+              csvField(group.title), csvField(ind.label), ind.code,
+              csvField(ind.unit), point.year, point.value, retrievedAt,
+            ].join(","));
+          }
+        }
+      }
+      const stamp = retrievedAt.slice(0, 16).replace("T", "_").replaceAll(":", "-");
+      const blob = new Blob([lines.join("\n") + "\n"], { type: "text/csv" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `mining-power-indicators_${stamp}.csv`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    }
+
+    els.updateBtn.addEventListener("click", loadData);
+    els.saveBtn.addEventListener("click", exportCsv);
     loadData();
   </script>
 </body>

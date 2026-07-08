@@ -45,3 +45,9 @@ python3 -m http.server 8000
 The **Update** button re-fetches all 10 series on demand and shows the
 last-updated time; tiles that fail to load show a retry message while the
 rest keep their data.
+
+The **Save** button exports the currently displayed data as a timestamped
+CSV file (`mining-power-indicators_YYYY-MM-DD_HH-MM.csv`) — one row per
+indicator per year, with group, code, unit, and retrieval time — so each
+update can be saved as its own snapshot and opened in Excel or any
+spreadsheet tool.
