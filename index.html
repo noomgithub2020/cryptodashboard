@@ -3,15 +3,213 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Crypto Dashboard — Top 10 by Market Cap</title>
-  <link rel="stylesheet" href="css/styles.css" />
+  <title>Mining &amp; Power Economic Indicators</title>
+  <style>
+    /* -----------------------------------------------------------------------
+       Design tokens — light and dark values swap here; the rest of the sheet
+       uses roles only.
+    ----------------------------------------------------------------------- */
+    :root {
+      --page:           #f9f9f7;
+      --surface-1:      #fcfcfb;
+      --text-primary:   #0b0b0b;
+      --text-secondary: #52514e;
+      --text-muted:     #898781;
+      --gridline:       #e1e0d9;
+      --border:         rgba(11, 11, 11, 0.10);
+      --accent:         #2a78d6;   /* sequential blue: sparkline end-dot */
+      --spark:          #898781;   /* de-emphasis hue for the trend line */
+      --btn-bg:         #2a78d6;
+      --btn-bg-hover:   #256abf;
+      --btn-text:       #ffffff;
+      --error-bg:       #fdf0ef;
+      --error-border:   #d03b3b;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --page:           #0d0d0d;
+        --surface-1:      #1a1a19;
+        --text-primary:   #ffffff;
+        --text-secondary: #c3c2b7;
+        --text-muted:     #898781;
+        --gridline:       #2c2c2a;
+        --border:         rgba(255, 255, 255, 0.10);
+        --accent:         #3987e5;
+        --spark:          #898781;
+        --btn-bg:         #3987e5;
+        --btn-bg-hover:   #5598e7;
+        --btn-text:       #0b0b0b;
+        --error-bg:       #2a1615;
+        --error-border:   #d03b3b;
+      }
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--page);
+      color: var(--text-primary);
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      font-size: 15px;
+      line-height: 1.45;
+    }
+
+    .dashboard {
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 32px 20px 48px;
+    }
+
+    /* --- Header ---------------------------------------------------------- */
+
+    .dashboard-header {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      align-items: flex-end;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 650;
+      letter-spacing: -0.01em;
+    }
+
+    .subtitle {
+      margin: 4px 0 0;
+      color: var(--text-secondary);
+      font-size: 14px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .last-updated { color: var(--text-muted); font-size: 13px; }
+
+    .update-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 16px;
+      border: none;
+      border-radius: 8px;
+      background: var(--btn-bg);
+      color: var(--btn-text);
+      font: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .update-btn:hover:not(:disabled) { background: var(--btn-bg-hover); }
+    .update-btn:disabled { opacity: 0.55; cursor: default; }
+    .update-btn.is-loading .update-icon { animation: spin 0.9s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* --- Error banner ------------------------------------------------------ */
+
+    .error-banner {
+      margin-bottom: 16px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--error-border);
+      background: var(--error-bg);
+      font-size: 14px;
+    }
+
+    /* --- Indicator sections ------------------------------------------------ */
+
+    .group-title {
+      margin: 26px 0 10px;
+      font-size: 13px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    .tile-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 12px;
+    }
+
+    .stat-tile {
+      background: var(--surface-1);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-height: 128px;
+    }
+
+    .stat-label {
+      color: var(--text-secondary);
+      font-size: 13px;
+      line-height: 1.3;
+    }
+
+    .stat-value {
+      font-size: 24px;
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    .stat-value .unit {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      margin-left: 3px;
+    }
+
+    .stat-meta {
+      color: var(--text-muted);
+      font-size: 12.5px;
+      min-height: 1.2em;
+    }
+
+    .stat-spark {
+      margin-top: auto;
+      padding-top: 8px;
+    }
+
+    .stat-spark svg { display: block; width: 100%; height: 30px; }
+
+    .tile-error {
+      color: var(--text-muted);
+      font-size: 13px;
+      margin-top: 6px;
+    }
+
+    /* --- Footer ------------------------------------------------------------ */
+
+    .dashboard-footer {
+      margin-top: 28px;
+      padding-top: 14px;
+      border-top: 1px solid var(--gridline);
+      color: var(--text-muted);
+      font-size: 12.5px;
+    }
+
+    .dashboard-footer a { color: inherit; }
+  </style>
 </head>
 <body>
   <main class="dashboard">
     <header class="dashboard-header">
       <div>
-        <h1>Top 10 cryptocurrencies</h1>
-        <p class="subtitle">Ranked by market cap · prices in USD · data from CoinGecko</p>
+        <h1>Mining &amp; power economic indicators</h1>
+        <p class="subtitle">10 world indicators that drive mining and power-generation economics · World Bank Open Data</p>
       </div>
       <div class="header-actions">
         <span id="last-updated" class="last-updated" aria-live="polite"></span>
@@ -27,48 +225,228 @@
 
     <div id="error-banner" class="error-banner" role="alert" hidden></div>
 
-    <section class="kpi-row" aria-label="Market summary">
-      <div class="stat-tile">
-        <span class="stat-label">Total market cap (top 10)</span>
-        <span id="kpi-total-mcap" class="stat-value">—</span>
-      </div>
-      <div class="stat-tile">
-        <span class="stat-label">Bitcoin price</span>
-        <span id="kpi-btc-price" class="stat-value">—</span>
-        <span id="kpi-btc-delta" class="stat-delta"></span>
-      </div>
-      <div class="stat-tile">
-        <span class="stat-label">Biggest 24h mover</span>
-        <span id="kpi-mover" class="stat-value">—</span>
-        <span id="kpi-mover-delta" class="stat-delta"></span>
-      </div>
-    </section>
-
-    <section class="table-card">
-      <div class="table-scroll">
-        <table class="coin-table">
-          <thead>
-            <tr>
-              <th scope="col" class="col-rank">#</th>
-              <th scope="col" class="col-name">Coin</th>
-              <th scope="col" class="col-num">Price</th>
-              <th scope="col" class="col-num">24h</th>
-              <th scope="col" class="col-num">Market cap</th>
-              <th scope="col" class="col-bar"><span class="visually-hidden">Market cap relative to leader</span></th>
-            </tr>
-          </thead>
-          <tbody id="coin-tbody">
-            <tr class="placeholder-row"><td colspan="6">Loading market data…</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
+    <div id="groups"></div>
 
     <footer class="dashboard-footer">
-      <p>Data: <a href="https://www.coingecko.com" rel="noopener">CoinGecko</a> public API. Not investment advice.</p>
+      <p>Source: <a href="https://data.worldbank.org" rel="noopener">World Bank Open Data</a> (world aggregate,
+      most recent available year per series — reporting lag varies by indicator). Not investment advice.</p>
     </footer>
   </main>
 
-  <script src="js/app.js"></script>
+  <script>
+    "use strict";
+
+    // Each indicator: World Bank series code, short label, why it matters to
+    // mining / power generation (shown as hover text), and value formatting.
+    const GROUPS = [
+      {
+        title: "Macro demand",
+        indicators: [
+          { code: "NY.GDP.MKTP.KD.ZG", label: "GDP growth", unit: "%", decimals: 1,
+            why: "Global growth drives demand for metals and electricity" },
+          { code: "FP.CPI.TOTL.ZG", label: "Inflation, consumer prices", unit: "%", decimals: 1,
+            why: "Cost pressure on fuel, labor, and equipment" },
+          { code: "NV.IND.TOTL.ZS", label: "Industry value added", unit: "% of GDP", decimals: 1,
+            why: "Industrial activity is the core customer base for both sectors" },
+        ],
+      },
+      {
+        title: "Power sector",
+        indicators: [
+          { code: "EG.USE.ELEC.KH.PC", label: "Electric power consumption", unit: "kWh/capita", decimals: 0,
+            why: "Underlying electricity demand" },
+          { code: "EG.ELC.ACCS.ZS", label: "Access to electricity", unit: "% of population", decimals: 1,
+            why: "Grid-expansion runway for generators" },
+          { code: "EG.ELC.COAL.ZS", label: "Electricity from coal", unit: "% of total", decimals: 1,
+            why: "Thermal coal demand from the power fleet" },
+          { code: "EG.ELC.RNEW.ZS", label: "Renewable electricity output", unit: "% of total", decimals: 1,
+            why: "Pace of the energy transition" },
+        ],
+      },
+      {
+        title: "Mining & resources",
+        indicators: [
+          { code: "NY.GDP.TOTL.RT.ZS", label: "Natural resource rents", unit: "% of GDP", decimals: 2,
+            why: "Overall resource-extraction profitability" },
+          { code: "NY.GDP.MINR.RT.ZS", label: "Mineral rents", unit: "% of GDP", decimals: 2,
+            why: "Profitability of metal mining specifically" },
+          { code: "TX.VAL.MMTL.ZS.UN", label: "Ores & metals exports", unit: "% of merch. exports", decimals: 2,
+            why: "Weight of mining output in world trade" },
+        ],
+      },
+    ];
+
+    const API_BASE = "https://api.worldbank.org/v2/country/WLD/indicator/";
+    const SPARK_POINTS = 12;
+
+    const els = {
+      button: document.getElementById("update-btn"),
+      lastUpdated: document.getElementById("last-updated"),
+      errorBanner: document.getElementById("error-banner"),
+      groups: document.getElementById("groups"),
+    };
+
+    // --- Static skeleton: one tile per indicator, filled in by loadData ------
+
+    const tiles = new Map();
+
+    for (const group of GROUPS) {
+      const heading = document.createElement("h2");
+      heading.className = "group-title";
+      heading.textContent = group.title;
+
+      const grid = document.createElement("div");
+      grid.className = "tile-grid";
+
+      for (const ind of group.indicators) {
+        const tile = document.createElement("div");
+        tile.className = "stat-tile";
+        tile.title = ind.why;
+
+        const label = document.createElement("span");
+        label.className = "stat-label";
+        label.textContent = ind.label;
+
+        const value = document.createElement("span");
+        value.className = "stat-value";
+        value.textContent = "—";
+
+        const meta = document.createElement("span");
+        meta.className = "stat-meta";
+
+        const spark = document.createElement("div");
+        spark.className = "stat-spark";
+
+        tile.append(label, value, meta, spark);
+        grid.appendChild(tile);
+        tiles.set(ind.code, { value, meta, spark, ind });
+      }
+
+      els.groups.append(heading, grid);
+    }
+
+    // --- Formatting -----------------------------------------------------------
+
+    function formatValue(v, decimals) {
+      return v.toLocaleString("en-US", {
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals,
+      });
+    }
+
+    // --- Sparkline: 12-point trend, de-emphasis line, accent end-dot -----------
+
+    function sparklineSvg(series) {
+      const w = 100, h = 30, pad = 4;
+      const values = series.map((p) => p.value);
+      const min = Math.min(...values), max = Math.max(...values);
+      const span = max - min || 1;
+      const x = (i) => pad + (i / Math.max(series.length - 1, 1)) * (w - 2 * pad);
+      const y = (v) => h - pad - ((v - min) / span) * (h - 2 * pad);
+      const pts = series.map((p, i) => `${x(i).toFixed(1)},${y(p.value).toFixed(1)}`).join(" ");
+      const last = series[series.length - 1];
+      const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+      svg.setAttribute("preserveAspectRatio", "none");
+      svg.setAttribute("aria-hidden", "true");
+      svg.innerHTML =
+        `<polyline points="${pts}" fill="none" stroke="var(--spark)" stroke-width="1.5"
+                   stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke" />` +
+        `<circle cx="${x(series.length - 1).toFixed(1)}" cy="${y(last.value).toFixed(1)}" r="2.6"
+                 fill="var(--accent)" stroke="var(--surface-1)" stroke-width="1.2" />`;
+      return svg;
+    }
+
+    // --- Data loading -----------------------------------------------------------
+
+    async function fetchIndicator(code) {
+      // Most-recent-first list of yearly observations; nulls are years with no data.
+      const url = `${API_BASE}${code}?format=json&per_page=70&date=1990:2030&_=${Date.now()}`;
+      const response = await fetch(url, { headers: { accept: "application/json" } });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const payload = await response.json();
+      const rows = payload?.[1];
+      if (!Array.isArray(rows)) throw new Error("Unexpected API response");
+      const observed = rows
+        .filter((r) => r.value !== null)
+        .map((r) => ({ year: r.date, value: r.value }));
+      if (observed.length === 0) throw new Error("No data available");
+      return observed.slice(0, SPARK_POINTS).reverse(); // chronological
+    }
+
+    function renderTile(code, series) {
+      const { value, meta, spark, ind } = tiles.get(code);
+      const latest = series[series.length - 1];
+      const prev = series.length > 1 ? series[series.length - 2] : null;
+
+      value.replaceChildren();
+      value.append(formatValue(latest.value, ind.decimals));
+      const unit = document.createElement("span");
+      unit.className = "unit";
+      unit.textContent = ind.unit;
+      value.appendChild(unit);
+
+      if (prev) {
+        const diff = latest.value - prev.value;
+        const arrow = diff >= 0 ? "▲" : "▼";
+        meta.textContent =
+          `${latest.year} · ${arrow} ${formatValue(Math.abs(diff), ind.decimals)} vs ${prev.year}`;
+      } else {
+        meta.textContent = latest.year;
+      }
+
+      spark.replaceChildren(sparklineSvg(series));
+    }
+
+    function renderTileError(code, message) {
+      const { value, meta, spark } = tiles.get(code);
+      value.textContent = "—";
+      meta.textContent = "";
+      const note = document.createElement("span");
+      note.className = "tile-error";
+      note.textContent = message;
+      spark.replaceChildren(note);
+    }
+
+    async function loadData() {
+      els.button.disabled = true;
+      els.button.classList.add("is-loading");
+      els.errorBanner.hidden = true;
+
+      const codes = GROUPS.flatMap((g) => g.indicators.map((i) => i.code));
+      const results = await Promise.allSettled(codes.map(fetchIndicator));
+
+      let failures = 0;
+      results.forEach((result, i) => {
+        if (result.status === "fulfilled") {
+          renderTile(codes[i], result.value);
+        } else {
+          failures += 1;
+          renderTileError(codes[i], "Couldn’t load — press Update to retry");
+        }
+      });
+
+      if (failures === codes.length) {
+        els.errorBanner.textContent =
+          "Could not reach the World Bank API — check your internet connection and press Update to retry.";
+        els.errorBanner.hidden = false;
+      } else if (failures > 0) {
+        els.errorBanner.textContent =
+          `${failures} of ${codes.length} indicators failed to load — press Update to retry.`;
+        els.errorBanner.hidden = false;
+      }
+
+      if (failures < codes.length) {
+        els.lastUpdated.textContent = "Updated " +
+          new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+      }
+
+      els.button.disabled = false;
+      els.button.classList.remove("is-loading");
+    }
+
+    els.button.addEventListener("click", loadData);
+    loadData();
+  </script>
 </body>
 </html>

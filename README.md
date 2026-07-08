@@ -1,46 +1,47 @@
-# Crypto Dashboard
+# Mining & Power Economic Indicators Dashboard
 
-A dependency-free dashboard showing the **top 10 cryptocurrencies by market
-cap** — live price, 24h change, and market cap — with a manual **Update**
-button.
+A single-file static HTML dashboard showing **10 world economic indicators**
+relevant to **mining and power-generating companies**, with a manual
+**Update** button.
 
-## Features
+## The 10 indicators
 
-- Top 10 coins ranked by market cap, with logo, USD price, 24h change, and
-  market cap (plus an inline bar comparing each cap to the leader's)
-- KPI tiles: combined top-10 market cap, Bitcoin price, biggest 24h mover
-- **Update** button re-fetches on demand and shows the last-updated time;
-  it disables itself while a request is in flight
-- Graceful error handling — on a failed refresh the last good data stays
-  on screen
-- Automatic light/dark theme following the system preference
+**Macro demand**
+1. GDP growth (annual %) — demand driver for metals and electricity
+2. Inflation, consumer prices (annual %) — cost pressure on fuel, labor, equipment
+3. Industry value added (% of GDP) — industrial customer base
+
+**Power sector**
+4. Electric power consumption (kWh per capita) — underlying electricity demand
+5. Access to electricity (% of population) — grid-expansion runway
+6. Electricity production from coal (% of total) — thermal coal demand
+7. Renewable electricity output (% of total) — pace of the energy transition
+
+**Mining & resources**
+8. Total natural resource rents (% of GDP) — extraction profitability
+9. Mineral rents (% of GDP) — metal-mining profitability
+10. Ores & metals exports (% of merchandise exports) — mining's weight in trade
+
+Each tile shows the most recent available value, the year it refers to, the
+change versus the previous reading, and a sparkline of the recent trend.
+Hover a tile to see why the indicator matters.
 
 ## Data source
 
-[CoinGecko public API](https://www.coingecko.com/en/api) — one keyless
-request per update:
-
-```
-GET /api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=10&page=1
-```
-
-The free tier is rate-limited (roughly 5–15 calls/min); the dashboard
-surfaces a friendly message if you hit the limit.
+[World Bank Open Data API](https://data.worldbank.org) — free, no API key,
+CORS-enabled, world aggregate (`WLD`). One request per indicator per update.
+Reporting lag varies by series; each tile displays its data year.
 
 ## Running
 
-No build step. Either open `index.html` directly in a browser, or serve the
-folder statically:
+No build step, no dependencies — everything (HTML, CSS, JS) is in one file.
+Open `index.html` in a browser, or serve it statically:
 
 ```
 python3 -m http.server 8000
 # then visit http://localhost:8000
 ```
 
-## Project structure
-
-```
-index.html      — page layout
-css/styles.css  — styling (design tokens, light/dark themes)
-js/app.js       — fetch + render logic
-```
+The **Update** button re-fetches all 10 series on demand and shows the
+last-updated time; tiles that fail to load show a retry message while the
+rest keep their data.
